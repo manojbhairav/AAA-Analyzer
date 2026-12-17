@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>AAA Analyzer — Manual Edition</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#121d2e;--panel2:#172438;--line:#26364c;--muted:#9aabc1;--text:#eef4fb;--accent:#79b8ff;--amar:#f2b84b;--akbar:#52c7a5;--anthony:#b69cff;--danger:#ff7b85}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#101b2c,#090f19 65%);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:env(safe-area-inset-top) 14px calc(22px + env(safe-area-inset-bottom))}
+main{max-width:900px;margin:auto}.top{padding:22px 4px 14px}.eyebrow{color:var(--accent);font-size:11px;letter-spacing:.16em;font-weight:800}.top h1{font-size:27px;margin:5px 0}.sub{color:var(--muted);font-size:13px;line-height:1.45}
+.panel{background:rgba(18,29,46,.96);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 12px 28px #0002}
+h2{font-size:17px;margin:0 0 12px}.muted{color:var(--muted)}.small{font-size:12px;color:var(--muted)}
+.rankgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.playing-card{background:#f8f7f2;border:1px solid #d8d6cf;border-radius:10px;min-height:76px;padding:7px 9px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;box-shadow:0 2px 5px #0003}.playing-card.red{color:#d62839}.playing-card.black{color:#171b22}.playing-card .corner{font-size:16px;line-height:1;font-weight:800}.playing-card .suitbig{font-size:25px;align-self:center;line-height:1}.playing-card:active{transform:scale(.96)}
+button{font:inherit;border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:12px;min-height:44px;padding:9px 8px;font-weight:700;cursor:pointer}
+.rankgrid button{font-size:17px;min-height:52px}.rankgrid button:active,.action:active{transform:scale(.97)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.amar{color:var(--amar)}.akbar{color:var(--akbar)}.anthony{color:var(--anthony)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:#0d1726;border:1px solid var(--line);border-radius:13px;padding:12px}.stat b{display:block;font-size:23px}.stat span{font-size:11px;color:var(--muted)}
+.barrow{display:grid;grid-template-columns:78px 1fr 42px;align-items:center;gap:9px;margin:11px 0;font-size:13px}
+.track{height:9px;background:#26364c;border-radius:99px;overflow:hidden}.fill{height:100%;border-radius:99px}
+.amarfill{background:var(--amar)}.akbarfill{background:var(--akbar)}.anthonyfill{background:var(--anthony)}
+.actions{display:flex;flex-wrap:wrap;gap:8px}.action{min-height:40px;font-size:13px}.primary{background:#234a70;border-color:#376b9c}.danger{color:var(--danger)}
+.history{display:flex;flex-wrap:wrap;gap:7px}.chip{min-width:44px;text-align:center;border-radius:11px;padding:8px 7px;background:#0c1624;border:1px solid var(--line)}.chip b{display:block;font-size:17px}.chip span{font-size:9px;color:var(--muted)}
+.tablewrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:12px;min-width:330px}th,td{padding:9px 7px;border-bottom:1px solid var(--line);text-align:center}th{color:var(--muted);font-weight:600}
+.notice{border-left:3px solid var(--amar);padding:10px 12px;background:#2b2417;border-radius:8px;color:#f3dfb7;font-size:12px;line-height:1.45}
+input[type=file]{max-width:100%;font-size:12px}.empty{padding:20px;text-align:center;color:var(--muted);font-size:13px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:14px 8px}
+@media(min-width:650px){.twocol{display:grid;grid-template-columns:1fr 1fr;gap:12px}.top h1{font-size:32px}}
+</style>
+</head>
+<body>
+<main>
+<header class="top">
+ <div class="eyebrow">AAA ANALYZER · MANUAL EDITION</div>
+ <h1>History & Pattern Studio</h1>
+ <div class="sub">Enter the card rank manually. Classification, history and descriptive statistics update on this device.</div>
+</header>
+
+<section class="panel">
+ <h2>Record a new card</h2>
+ <div class="small" style="margin-bottom:11px">Tap the exact card once. It is recorded immediately — no second confirmation.</div>
+ <div class="rankgrid" id="rankgrid"></div>
+ <div class="actions" style="margin-top:12px">
+  <button class="action" id="undo">↶ Undo last entry</button>
+  <button class="action" id="export">Export backup</button>
+  <label class="action" style="display:inline-flex;align-items:center;border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:9px 10px;font-weight:700;cursor:pointer">Import backup<input id="import" type="file" accept=".json,application/json" hidden></label>
+ </div>
+ <div class="small" id="saved" style="margin-top:10px">Saved locally on this device.</div>
+</section>
+
+<div class="twocol">
+<section class="panel">
+ <h2>Recorded history</h2>
+ <div class="small" style="margin-bottom:10px">Newest entry appears first · <span id="rounds">0</span> total rounds</div>
+ <div id="history" class="history"><div class="empty">No cards recorded yet. Choose a rank above.</div></div>
+ <div class="actions" style="margin-top:12px"><button class="action danger" id="clear">Clear all history</button></div>
+</section>
+<section class="panel">
+ <h2>Category distribution</h2>
+ <div class="stats">
+  <div class="stat"><b class="amar" id="amarN">0</b><span>AMAR · A–6</span></div>
+  <div class="stat"><b class="akbar" id="akbarN">0</b><span>AKBAR · 7–10</span></div>
+  <div class="stat"><b class="anthony" id="anthonyN">0</b><span>ANTHONY · J–K</span></div>
+ </div>
+ <div id="bars" style="margin-top:14px"></div>
+</section>
+</div>
+
+<section class="panel">
+ <h2>Pattern analysis</h2>
+ <div class="small" style="margin-bottom:12px">Descriptive analysis of recorded results — not a prediction of the next result.</div>
+ <div class="stats">
+  <div class="stat"><b id="streakN">—</b><span>Current category streak</span></div>
+  <div class="stat"><b id="longN">—</b><span>Longest category streak</span></div>
+  <div class="stat"><b id="switchN">—</b><span>Category switches</span></div>
+ </div>
+ <div style="margin-top:16px">
+  <h2 style="font-size:14px">Recent sample comparison</h2>
+  <div class="actions" id="windows"></div>
+  <div id="windowStats" class="small" style="margin-top:10px">Add entries to see rolling frequencies.</div>
+ </div>
+</section>
+
+<section class="panel">
+ <h2>Category transitions</h2>
+ <div class="small" style="margin-bottom:10px">Counts of what category followed each previous category in your recorded sequence. This describes past data only.</div>
+ <div class="tablewrap"><table><thead><tr><th>Previous ↓ / Next →</th><th class="amar">Amar</th><th class="akbar">Akbar</th><th class="anthony">Anthony</th></tr></thead><tbody id="matrix"></tbody></table></div>
+</section>
+
+<section class="panel">
+ <h2>Rank frequencies</h2>
+ <div id="rankfreq" class="small">No data yet.</div>
+</section>
+
+<div class="notice">Important: casino outcomes may be random or independently generated. Past frequencies, streaks and transitions do not reliably predict future outcomes and should not be used as betting signals. This tool is a personal history and statistics tracker, not a winning-prediction system.</div>
+<footer>AAA Analyzer Manual Edition · Data stays in this browser unless you export a backup.</footer>
+</main>
+<script>
+(() => {
+const ranks=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+const suits=[{name:'Hearts',symbol:'♥',color:'red'},{name:'Diamonds',symbol:'♦',color:'red'},{name:'Clubs',symbol:'♣',color:'black'},{name:'Spades',symbol:'♠',color:'black'}];
+const groups={Amar:['A','2','3','4','5','6'],Akbar:['7','8','9','10'],Anthony:['J','Q','K']};
+const colors={Amar:'amar',Akbar:'akbar',Anthony:'anthony'};
+const key='aaa_manual_history_v1';
+let history=[];
+let windowSize=25;
+try { const raw=localStorage.getItem(key); if(raw){const parsed=JSON.parse(raw);if(Array.isArray(parsed))history=parsed.filter(x=>ranks.includes(x.rank)&&Number.isFinite(x.time)).map(x=>({...x,suit:suits.some(s=>s.name===x.suit)?x.suit:'Hearts'}));}}catch(e){}
+const $=id=>document.getElementById(id);
+const category=rank=>Object.keys(groups).find(g=>groups[g].includes(rank));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function save(){try{localStorage.setItem(key,JSON.stringify(history));$('saved').textContent='Saved locally on this device.';}catch(e){$('saved').textContent='Storage is full or unavailable. Export a backup.';}}
+function add(rank,suit){history.unshift({rank,suit,time:Date.now()});save();render();}
+function counts(items){let c={Amar:0,Akbar:0,Anthony:0};items.forEach(x=>c[category(x.rank)]++);return c;}
+function pct(n,total){return total?(100*n/total).toFixed(1)+'%':'0.0%';}
+function render(){
+ $('rounds').textContent=history.length;
+ $('undo').disabled=!history.length;
+ const h=$('history');
+ h.innerHTML=history.length?history.slice(0,100).map((x,i)=>{const su=suits.find(s=>s.name===x.suit)||suits[0];return `<div class="chip"><b style="color:${su.color==='red'?'#e05260':'#e8edf5'}">${esc(x.rank)}${su.symbol}</b><span>#${history.length-i}</span></div>`}).join('')+(history.length>100?`<div class="small">Showing newest 100 of ${history.length} entries.</div>`:''):'<div class="empty">No cards recorded yet. Choose a rank above.</div>';
+ const c=counts(history),n=history.length;
+ $('amarN').textContent=c.Amar;$('akbarN').textContent=c.Akbar;$('anthonyN').textContent=c.Anthony;
+ $('bars').innerHTML=Object.keys(c).map(g=>`<div class="barrow"><b class="${colors[g]}">${g}</b><div class="track"><div class="fill ${colors[g]}fill" style="width:${n?100*c[g]/n:0}%"></div></div><span>${pct(c[g],n)}</span></div>`).join('');
+ const cats=history.map(x=>category(x.rank));
+ let current=0;if(cats.length){current=1;while(current<cats.length&&cats[current]===cats[0])current++;}
+ let longest=0,run=0,last=null,switches=0;
+ cats.forEach(g=>{if(g===last)run++;else{if(last!==null)switches++;run=1;last=g;}longest=Math.max(longest,run);});
+ $('streakN').textContent=n?`${cats[0]} ×${current}`:'—';$('longN').textContent=n?longest:'—';$('switchN').textContent=n?switches:'—';
+ const matrix={Amar:{Amar:0,Akbar:0,Anthony:0},Akbar:{Amar:0,Akbar:0,Anthony:0},Anthony:{Amar:0,Akbar:0,Anthony:0}};
+ for(let i=1;i<cats.length;i++)matrix[cats[i]][cats[i-1]]++;
+ $('matrix').innerHTML=['Amar','Akbar','Anthony'].map(prev=>`<tr><th class="${colors[prev]}">${prev}</th>${['Amar','Akbar','Anthony'].map(next=>`<td>${matrix[next][prev]}</td>`).join('')}</tr>`).join('');
+ const rc=Object.fromEntries(ranks.map(r=>[r,0]));history.forEach(x=>rc[x.rank]++);
+ $('rankfreq').innerHTML=n?ranks.map(r=>`<span style="display:inline-block;min-width:42px;margin:4px 5px 4px 0;padding:7px;border:1px solid var(--line);border-radius:8px;text-align:center"><b>${r}</b><br>${rc[r]} <span class="muted">(${pct(rc[r],n)})</span></span>`).join(''):'No data yet.';
+ renderWindow();
+}
+function renderWindow(){
+ const items=history.slice(0,windowSize),c=counts(items),n=items.length;
+ $('windowStats').innerHTML=n?`Last ${n} recorded rounds: <b class="amar">Amar ${pct(c.Amar,n)}</b> · <b class="akbar">Akbar ${pct(c.Akbar,n)}</b> · <b class="anthony">Anthony ${pct(c.Anthony,n)}</b>.`:'Add entries to see rolling frequencies.';
+ $('windows').innerHTML=[10,25,50].map(s=>`<button class="action ${s===windowSize?'primary':''}" data-size="${s}">Last ${s}</button>`).join('');
+ $('windows').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{windowSize=Number(b.dataset.size);renderWindow();}));
+}
+suits.forEach(suit=>ranks.forEach(r=>{const b=document.createElement('button');b.className=`playing-card ${suit.color}`;b.innerHTML=`<span class="corner">${r}<br>${suit.symbol}</span><span class="suitbig">${suit.symbol}</span>`;b.setAttribute('aria-label',`Record ${r} of ${suit.name}, ${category(r)}`);b.addEventListener('click',()=>add(r,suit.name));$('rankgrid').appendChild(b);}));
+$('undo').addEventListener('click',()=>{if(history.length){history.shift();save();render();}});
+$('clear').addEventListener('click',()=>{if(history.length&&confirm('Delete all recorded history from this device? Export a backup first if you need one.')){history=[];save();render();}});
+$('export').addEventListener('click',()=>{const blob=new Blob([JSON.stringify({app:'AAA Analyzer Manual Edition',version:1,exportedAt:new Date().toISOString(),history},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='aaa-analyzer-backup.json';a.click();URL.revokeObjectURL(url);});
+$('import').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());const arr=Array.isArray(data)?data:data.history;if(!Array.isArray(arr))throw Error('Invalid backup');const clean=arr.filter(x=>x&&ranks.includes(x.rank)).map(x=>({rank:x.rank,suit:suits.some(s=>s.name===x.suit)?x.suit:'Hearts',time:Number.isFinite(x.time)?x.time:Date.now()}));if(!confirm(`Import ${clean.length} entries? This replaces current history.`))return;history=clean;save();render();}catch(err){alert('Could not import this file. Please choose a valid AAA Analyzer JSON backup.');}finally{e.target.value='';}});
+render();
+})();
+</script>
+<script>
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
